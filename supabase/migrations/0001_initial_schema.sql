@@ -133,13 +133,19 @@ create policy "members create own likes" on public.likes
    )
    and not public.is_blocked_with(target_id)
  );
-create policy "verified members view likes they sent or received" on public.likes
+create policy "verified members view unblocked likes they sent or received" on public.likes
  for select to authenticated using (
    (actor_id = (select auth.uid()) or target_id = (select auth.uid()))
    and exists (
      select 1 from public.profiles viewer
      where viewer.id = (select auth.uid())
        and viewer.age_check_status = 'verified'
+   )
+   and not public.is_blocked_with(
+     case
+       when actor_id = (select auth.uid()) then target_id
+       else actor_id
+     end
    )
  );
 create policy "members remove own likes" on public.likes
