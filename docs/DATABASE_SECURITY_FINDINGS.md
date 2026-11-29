@@ -50,3 +50,23 @@ These are validation requirements, not confirmed vulnerabilities:
 ## Release decision
 
 The current migration remains a development starting point. Do not apply it to production or enable real member features until DB-01 and the additional checks are resolved and independently verified.
+
+
+## Finding DB-03 — pending members could query discovery and like rows (mitigation committed; verification pending)
+
+**Severity: high priority access-control gap**
+
+A review of the original SELECT policies found that they restricted which profiles were returned, but did not require the requesting member to have a verified age-check status. A signed-in pending or rejected account could therefore query verified, discoverable profiles. The likes SELECT policy similarly allowed any authenticated account to read likes involving its own account, regardless of age-check status.
+
+**Mitigation**
+- The profile discovery policy now requires the requesting account to have a verified profile before returning other members' discoverable profiles. Members can still read their own profile.
+- The likes SELECT policy now requires the requesting account to be age-verified.
+- Table grants now also explicitly revoke privileges from PostgreSQL's PUBLIC role.
+
+**Required verification**
+- In a disposable Supabase project, test profile SELECT as pending, rejected, review-required and verified accounts.
+- Test likes SELECT under the same statuses, including sent and received likes.
+- Confirm a verified member can still read eligible profiles and their own sent/received likes.
+- Review policy query plans and ensure the viewer profile check behaves correctly under Supabase PostgREST roles.
+
+Do not treat this mitigation as tested until those role-based cases pass.
