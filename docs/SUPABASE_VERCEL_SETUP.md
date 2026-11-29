@@ -43,4 +43,7 @@ This guide describes the intended connection for a private test deployment. It d
 - The project owner opened the deployed diagnostic endpoint and reported `{"configured":true,"connected":true}`. This confirms the configured public URL/key pair can reach the Supabase Auth settings endpoint from the deployed application. It does not verify database connectivity, SQL migration status, RLS policies, login/registration flows or overall security.
 - The migration has not been applied or tested against a live database.
 - Login, registration, profile saving, likes, matching, messaging and age assurance are not active.
+
+- The GitHub Actions check for the connectivity-result documentation commit completed successfully. This validates the repository's typecheck and production build only; it is not a database or security test.
+
 - Do not open public registration or enter real member data until the security findings are resolved, the database policies are tested, and age assurance and moderation are operational.
