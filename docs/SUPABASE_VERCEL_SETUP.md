@@ -40,7 +40,7 @@ This guide describes the intended connection for a private test deployment. It d
 - The repository contains an initial Supabase SQL migration and an `.env.example` file.
 - The `@supabase/ssr` dependency and separate browser/server client helpers are present under `lib/supabase/`. They use only the public project URL and publishable key.
 - A no-store diagnostic endpoint is available at `/api/health/supabase`. It calls Supabase Auth settings using the configured public key and returns only `configured` and `connected` booleans. A successful response verifies the Auth endpoint/key pair, not database access, RLS, authentication flows or overall security.
-- The project owner reports adding the two public environment variables in Vercel and completing a redeployment. This has not been independently verified from the Vercel dashboard. Open the diagnostic endpoint on the deployed site to verify the Auth endpoint/key pair; a Ready deployment alone is not proof.
+- The project owner opened the deployed diagnostic endpoint and reported `{"configured":true,"connected":true}`. This confirms the configured public URL/key pair can reach the Supabase Auth settings endpoint from the deployed application. It does not verify database connectivity, SQL migration status, RLS policies, login/registration flows or overall security.
 - The migration has not been applied or tested against a live database.
 - Login, registration, profile saving, likes, matching, messaging and age assurance are not active.
 - Do not open public registration or enter real member data until the security findings are resolved, the database policies are tested, and age assurance and moderation are operational.
