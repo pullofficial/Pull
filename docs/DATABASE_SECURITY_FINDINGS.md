@@ -70,3 +70,19 @@ A review of the original SELECT policies found that they restricted which profil
 - Review policy query plans and ensure the viewer profile check behaves correctly under Supabase PostgREST roles.
 
 Do not treat this mitigation as tested until those role-based cases pass.
+
+
+## Finding DB-04 — historical likes remained readable after a block (mitigation committed; verification pending)
+
+**Severity: privacy and safety access-control gap**
+
+The likes SELECT policy allowed a verified member to read likes they sent or received even after either member blocked the other. Although the block helper already prevented new likes and profile discovery across a block, historical like rows were not filtered by that relationship.
+
+**Mitigation**
+- The likes SELECT policy now excludes rows where the other member is blocked in either direction, using the caller-scoped block helper.
+
+**Required verification**
+- Create a like between two synthetic verified members, then block from the sender's side and confirm neither member can read the historical like.
+- Repeat with the recipient blocking the sender.
+- Confirm unrelated likes remain visible to their respective participants.
+- Confirm reports can still be submitted when necessary despite a block, and that blocks do not erase moderation evidence.
