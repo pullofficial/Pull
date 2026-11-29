@@ -58,7 +58,7 @@ create index reports_queue_idx on public.reports(status, created_at);
 
 -- Explicit table grants: do not rely on project-wide default privileges.
 -- RLS policies further restrict these operations on a per-row basis.
-revoke all on table public.profiles, public.likes, public.blocks, public.reports from anon, authenticated;
+revoke all on table public.profiles, public.likes, public.blocks, public.reports from public, anon, authenticated;
 grant select, insert on table public.profiles to authenticated;
 grant update (display_name, bio, city, country_code, intention, interests, visibility, updated_at)
   on table public.profiles to authenticated;
@@ -94,9 +94,17 @@ grant execute on function public.is_blocked_with(uuid) to authenticated;
 create policy "members read discoverable verified profiles" on public.profiles
  for select to authenticated
  using (
-   (id = auth.uid()) or
-   (visibility = 'discoverable' and age_check_status = 'verified'
-    and not public.is_blocked_with(id))
+   (id = (select auth.uid())) or
+   (
+     visibility = 'discoverable'
+     and age_check_status = 'verified'
+     and exists (
+       select 1 from public.profiles viewer
+       where viewer.id = (select auth.uid())
+         and viewer.age_check_status = 'verified'
+     )
+     and not public.is_blocked_with(id)
+   )
  );
 
 create policy "owners create own profile" on public.profiles
@@ -125,8 +133,15 @@ create policy "members create own likes" on public.likes
    )
    and not public.is_blocked_with(target_id)
  );
-create policy "members view likes they sent or received" on public.likes
- for select to authenticated using (actor_id = auth.uid() or target_id = auth.uid());
+create policy "verified members view likes they sent or received" on public.likes
+ for select to authenticated using (
+   (actor_id = (select auth.uid()) or target_id = (select auth.uid()))
+   and exists (
+     select 1 from public.profiles viewer
+     where viewer.id = (select auth.uid())
+       and viewer.age_check_status = 'verified'
+   )
+ );
 create policy "members remove own likes" on public.likes
  for delete to authenticated using (actor_id = auth.uid());
 
