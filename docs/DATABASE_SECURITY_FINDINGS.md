@@ -19,6 +19,24 @@ The function is needed by row-level security policies to check both directions o
 
 **Do not hot-fix the SQL by guesswork.** The replacement must be reviewed and tested against discovery and like policies in a disposable Supabase project before the migration is changed.
 
+
+## Finding DB-02 — table privileges previously relied on project defaults (mitigation committed; verification pending)
+
+**Severity: review required (least-privilege hardening)**
+
+The initial migration enabled row-level security but did not explicitly establish a complete least-privilege table grant set. Supabase project defaults can vary by project configuration, so relying on inherited/default grants makes the intended access surface less clear.
+
+**Mitigation**
+- The migration now revokes table privileges from `anon` and `authenticated` on the four member tables, then grants only the operations needed by the current policies.
+- Profile updates remain column-limited; likes and blocks allow select/insert/delete; reports allow select/insert.
+- RLS remains required and is not replaced by these grants.
+
+**Required verification**
+- Apply only in a disposable test project and inspect effective grants for `anon`, `authenticated` and `service_role`.
+- Exercise each allowed and denied operation through PostgREST, including direct attempts to update report status, age-check fields and another member's rows.
+- Confirm the migration owner and Supabase default privileges do not reintroduce unintended access.
+- Do not mark this mitigation verified until role-based tests pass.
+
 ## Additional migration review checks
 
 These are validation requirements, not confirmed vulnerabilities:
