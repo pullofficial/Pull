@@ -56,6 +56,16 @@ create index profiles_discovery_idx on public.profiles(country_code, intention) 
 create index likes_target_idx on public.likes(target_id);
 create index reports_queue_idx on public.reports(status, created_at);
 
+-- Explicit table grants: do not rely on project-wide default privileges.
+-- RLS policies further restrict these operations on a per-row basis.
+revoke all on table public.profiles, public.likes, public.blocks, public.reports from anon, authenticated;
+grant select, insert on table public.profiles to authenticated;
+grant update (display_name, bio, city, country_code, intention, interests, visibility, updated_at)
+  on table public.profiles to authenticated;
+grant select, insert, delete on table public.likes to authenticated;
+grant select, insert, delete on table public.blocks to authenticated;
+grant select, insert on table public.reports to authenticated;
+
 alter table public.profiles enable row level security;
 alter table public.likes enable row level security;
 alter table public.blocks enable row level security;
