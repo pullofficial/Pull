@@ -86,3 +86,21 @@ The likes SELECT policy allowed a verified member to read likes they sent or rec
 - Repeat with the recipient blocking the sender.
 - Confirm unrelated likes remain visible to their respective participants.
 - Confirm reports can still be submitted when necessary despite a block, and that blocks do not erase moderation evidence.
+
+
+## Finding DB-05 — profile data constraints needed tighter consistency checks (mitigation committed; verification pending)
+
+**Severity: data integrity**
+
+The profile schema previously allowed an age-verification timestamp to remain populated when the status was pending, rejected or review-required. It also had no database limit on the number of interests and no length/format checks for city and country code.
+
+**Mitigation**
+- The age status and timestamp must now agree: verified requires a timestamp; every non-verified status requires a null timestamp.
+- Interests are limited to ten entries.
+- City is limited to 80 characters.
+- Country code, when present, must be two uppercase letters.
+
+**Required verification**
+- Exercise each age status/timestamp combination and confirm only valid combinations are accepted.
+- Test null, valid and invalid country codes; overlong city values; and interest arrays at and above the limit.
+- Confirm the trusted verifier clears the timestamp when moving an account out of verified status.
