@@ -11,9 +11,10 @@ An international adult connection platform in development.
 ## Current repository
 - Next.js 15.5.29, React 18, TypeScript and Tailwind CSS foundation.
 - Responsive landing page and draft safety, privacy and terms pages.
-- Join and login preview pages (not connected to authentication).
+- Real Supabase email/password registration, email confirmation callback, sign-in and password recovery are implemented for private testing.
+- Supabase session refresh is handled by Next.js middleware; signed-in accounts land in a pending setup state.
 - Discovery and profile-builder previews using fictional sample profiles only.
-- No production accounts, real member data, messaging, matching, age verification or payments are active.
+- Member discovery, real member profiles, messaging, matching, age assurance and payments are not active yet.
 
 ## Development principles
 1. Never admit minors; age assurance must be implemented and reviewed before launch.
