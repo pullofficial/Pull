@@ -3,6 +3,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import SignOutButton from './SignOutButton';
 
+export const dynamic = 'force-dynamic';
+
 export default async function PendingVerificationPage() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
