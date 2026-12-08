@@ -1,16 +1,35 @@
 import LoginForm from './LoginForm';
+import JoinForm from '../join/JoinForm';
 
 export default function LoginPage() {
-  return <main className="container" style={{maxWidth:560,padding:'clamp(36px,9vw,76px) 0'}}>
-    <a href="/" aria-label="Back to Pull home">← Back to pull</a>
-    <section className="feature" style={{marginTop:24,padding:'clamp(22px,5vw,36px)'}}>
-      <span className="pill" style={{color:'#a12b53',fontWeight:800}}>PRIVATE TESTING · MEMBER ACCOUNT</span>
-      <h1 className="serif" style={{fontSize:'clamp(36px,8vw,46px)',color:'#641b3b',margin:'14px 0 8px'}}>Welcome back.</h1>
-      <p className="muted" style={{lineHeight:1.75}}>Sign in to your Pull test account. A successful sign-in takes you to account setup; it does not unlock discovery or other member features.</p>
-      <LoginForm/>
-      <p style={{textAlign:'center',marginTop:18}}><a href="/join">Create a test account</a></p>
-      <a href="/safety" style={{display:'block',textAlign:'center',marginTop:18}}>Read the safety centre</a>
-    </section>
-    <p className="muted" style={{fontSize:12,textAlign:'center',marginTop:18}}>Adults 18+ only. Member features remain unavailable during private testing.</p>
+  return <main className="auth-shell">
+    <header className="auth-header">
+      <a href="/" className="brand-mark">pull<span>👙</span></a>
+      <a href="/" className="auth-home-link">Back to home</a>
+    </header>
+    <div className="auth-layout">
+      <section className="auth-intro">
+        <span className="pill">18+ · HOOKUP • CONNECT • FUN</span>
+        <h1 className="serif">Good connections<br/><span>start with a hello.</span></h1>
+        <p>Meet people, explore chemistry and make connections on your own terms. Be clear about what you want. Respect every boundary.</p>
+        <div className="auth-points"><span>♡ Adults only</span><span>◎ Worldwide outlook</span><span>✦ Respect first</span></div>
+      </section>
+      <section className="auth-card">
+        <div className="auth-section">
+          <span className="auth-kicker">WELCOME BACK</span>
+          <h2 className="serif">Log in to Pull</h2>
+          <p className="muted">Use your email and password to continue.</p>
+          <LoginForm/>
+        </div>
+        <div className="auth-divider"><span>NEW TO PULL?</span></div>
+        <div className="auth-section">
+          <h2 className="serif">Create your account</h2>
+          <p className="muted">Join with your email. You must be 18 or older.</p>
+          <JoinForm/>
+        </div>
+        <p className="auth-foot"><a href="/safety">Safety centre</a><span>·</span><a href="/terms">Terms</a><span>·</span><a href="/privacy">Privacy</a></p>
+      </section>
+    </div>
+    <footer className="auth-footer">© {new Date().getFullYear()} pull👙 · Adults 18+ only</footer>
   </main>;
 }
