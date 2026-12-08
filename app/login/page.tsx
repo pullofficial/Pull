@@ -22,7 +22,7 @@ export default function LoginPage() {
           <LoginForm/>
         </div>
         <div className="auth-divider"><span>NEW TO PULL?</span></div>
-        <div className="auth-section">
+        <div className="auth-section" id="signup">
           <h2 className="serif">Create your account</h2>
           <p className="muted">Join with your email. You must be 18 or older.</p>
           <JoinForm/>
