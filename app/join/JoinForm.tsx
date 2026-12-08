@@ -14,7 +14,7 @@ export default function JoinForm() {
     event.preventDefault();
     setMessage('');
     if (!adult) { setMessage('Please confirm that you are 18 or older.'); return; }
-    if (password.length < 10) { setMessage('Use a password with at least 10 characters.'); return; }
+    if (password.length < 8) { setMessage('Use a password with at least 8 characters.'); return; }
     setBusy(true);
     try {
       const supabase = createClient();
@@ -24,10 +24,10 @@ export default function JoinForm() {
         options: { emailRedirectTo: `${window.location.origin}/auth/callback` }
       });
       if (error) throw error;
-      setMessage('If registration is accepted, check your email for a confirmation link. After confirming, you will return to Pull. Account access remains in setup while verification and safety checks are completed.');
+      setMessage('If an account can be registered with this email, check your inbox for a confirmation link. After confirming, you will return to Pull.');
       setPassword('');
-    } catch {
-      setMessage('We could not complete registration. Check your details and try again.');
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : 'We could not complete registration. Check your details and try again.');
     } finally { setBusy(false); }
   }
 
@@ -36,7 +36,7 @@ export default function JoinForm() {
       <input type="email" autoComplete="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com" style={fieldStyle}/>
     </label>
     <label style={{display:'grid',gap:7,fontWeight:700,color:'#641b3b'}}>Password
-      <input type="password" autoComplete="new-password" required minLength={10} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 10 characters" style={fieldStyle}/>
+      <input type="password" autoComplete="new-password" required minLength={8} value={password} onChange={e=>setPassword(e.target.value)} placeholder="At least 8 characters" style={fieldStyle}/>
     </label>
     <label style={{display:'flex',gap:10,alignItems:'flex-start',fontSize:14,lineHeight:1.6,color:'#68525d'}}>
       <input type="checkbox" checked={adult} onChange={e=>setAdult(e.target.checked)} required style={{marginTop:4}}/>
