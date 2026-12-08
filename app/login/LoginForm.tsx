@@ -50,7 +50,7 @@ export default function LoginForm() {
     setMessage('');
     try {
       const supabase=createClient();
-      const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}/auth/callback?next=/auth/reset-password`});
+      const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:'https://pull-five.vercel.app/auth/callback?next=/auth/reset-password'});
       if(error) throw error;
       setMessage('If an account is registered with that email, a password-reset link will be sent. Please check your inbox and spam folder.');
       setMessageType('success');
