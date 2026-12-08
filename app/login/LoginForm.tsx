@@ -12,7 +12,7 @@ export default function LoginForm() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('error') === 'confirmation') {
+    if (params.get('password') === 'updated') {\n      setMessage('Your password has been reset successfully. Sign in with your new password.');\n      setMessageType('success');\n    } else if (params.get('error') === 'confirmation') {
       setMessage('Your email confirmation link could not be completed. Please request a fresh confirmation email or try signing in again after confirming your address.');
       setMessageType('error');
     }
@@ -49,7 +49,7 @@ export default function LoginForm() {
       const supabase=createClient();
       const {error}=await supabase.auth.resetPasswordForEmail(email.trim(),{redirectTo:`${window.location.origin}/auth/callback?next=/auth/reset-password`});
       if(error) throw error;
-      setMessage('If an account exists for that email, a password-recovery link will be sent. Check your inbox and spam folder.');
+      setMessage('If an account is registered with that email, a password-reset link will be sent. Please check your inbox and spam folder.');
       setMessageType('success');
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'We could not start password recovery. Please try again later.');
