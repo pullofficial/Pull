@@ -12,7 +12,10 @@ export default function LoginForm() {
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (params.get('password') === 'updated') {\n      setMessage('Your password has been reset successfully. Sign in with your new password.');\n      setMessageType('success');\n    } else if (params.get('error') === 'confirmation') {
+    if (params.get('password') === 'updated') {
+      setMessage('Your password has been reset successfully. Sign in with your new password.');
+      setMessageType('success');
+    } else if (params.get('error') === 'confirmation') {
       setMessage('Your email confirmation link could not be completed. Please request a fresh confirmation email or try signing in again after confirming your address.');
       setMessageType('error');
     }
