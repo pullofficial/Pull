@@ -76,22 +76,39 @@ export default function ProfilePage() {
     setSaving(true);
     setMessage("");
     const supabase = createClient();
-    const { error } = await supabase.from("profiles").upsert({
-      id: userId,
+    const payload = {
       display_name: name.trim(),
       bio: bio.trim(),
       city: city.trim() || null,
       country_code: country,
       intention: intent,
       interests,
-      visibility,
       age_declared_at: ageDeclared ? new Date().toISOString() : null,
       updated_at: new Date().toISOString()
-    }, { onConflict: "id" });
+    };
+
+    // Avoid an upsert: a new profile must first be inserted as hidden under
+    // the database's owner-insert policy. Visibility can be enabled afterward.
+    const { data: existing, error: lookupError } = await supabase
+      .from("profiles").select("id").eq("id", userId).maybeSingle();
+
+    let error = lookupError;
+    if (!error && existing) {
+      const result = await supabase.from("profiles")
+        .update({ ...payload, visibility })
+        .eq("id", userId);
+      error = result.error;
+    } else if (!error) {
+      const result = await supabase.from("profiles")
+        .insert({ id: userId, ...payload, visibility: "hidden" });
+      error = result.error;
+      if (!error) setVisibility("hidden");
+    }
+
     setSaving(false);
     setMessage(error
-      ? "We couldn't save your profile. Please try again. If this continues, the profiles table or its access policies may need attention."
-      : visibility === "discoverable" ? "Your profile is saved and marked discoverable." : "Your profile has been saved privately and remains hidden.");
+      ? `We couldn't save your profile: ${error.message}`
+      : "Your profile has been saved privately. You can now choose to make it discoverable.");
   }
 
   const selectedCountry = countries.find((item) => item.code === country)?.name ?? country;
