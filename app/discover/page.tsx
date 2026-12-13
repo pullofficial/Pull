@@ -138,6 +138,7 @@ export default function DiscoverPage() {
               <p style={{ lineHeight: 1.6, color: "#68525d", overflowWrap: "anywhere" }}>{profile.bio}</p>
               <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>{(profile.interests ?? []).map((interest) => <span key={interest} className="pill" style={{ fontSize: 11 }}>{interest}</span>)}</div>
               <button type="button" className="btn btn-primary" disabled={busyId === profile.id || liked.includes(profile.id)} onClick={() => likeProfile(profile.id)} style={{ width: "100%", marginTop: 16 }}>{liked.includes(profile.id) ? "♥ Liked" : busyId === profile.id ? "Saving…" : "♡ Like"}</button>
+              <a href={`/safety?member=${encodeURIComponent(profile.id)}`} style={{ display: "inline-block", marginTop: 12, fontSize: 13, fontWeight: 700 }}>Report or block this member</a>
             </article>
           ))}
         </section> : <section className="feature" role="status" style={{ padding: 24 }}>{status}</section>
