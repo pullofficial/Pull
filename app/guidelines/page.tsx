@@ -27,7 +27,7 @@ export default function GuidelinesPage() {
     </div>
     <section className="feature" style={{ marginTop: 20 }}>
       <h2 style={{ color: "#641b3b", marginTop: 0 }}>How to raise a concern</h2>
-      <p className="muted" style={{ lineHeight: 1.8 }}>Use the Safety Centre preview to understand the planned reporting experience. It does not submit a real report and is not monitored. If you face immediate danger, contact local emergency services or a trusted local support organisation.</p>
+      <p className="muted" style={{ lineHeight: 1.8 }}>The Safety Centre can submit reports to the Pull database, but a staffed moderation and response process is not yet in place. Do not rely on Pull for urgent help. If you face immediate danger, contact local emergency services or a trusted local support organisation.</p>
       <a className="btn btn-dark" href="/safety">Visit Safety Centre</a>
     </section>
     <p className="muted" style={{ fontSize: 12, marginTop: 22 }}>Draft only. Enforcement, appeals, moderator coverage and reporting are not live. The final rules must be reviewed for every supported country and published with a working complaint route.</p>
