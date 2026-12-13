@@ -21,6 +21,9 @@ export default function SafetyPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const memberId = params.get("member");
+    if (memberId) setTargetId(memberId);
     createClient().auth.getUser().then(({ data }) => setUserId(data.user?.id ?? ""));
   }, []);
 
@@ -39,7 +42,7 @@ export default function SafetyPage() {
     setBusy("");
     setMessage(error
       ? error.code === "23503" ? "That member ID was not found. Check the ID and try again." : "We couldn't submit your report. Please sign in and try again."
-      : "Your report has been submitted for review. Thank you for helping keep Pull safer.");
+      : "Your report has been saved. Reports are not actively monitored yet, so contact local emergency services if someone is in immediate danger.");
     if (!error) setDetails("");
   }
 
@@ -64,14 +67,14 @@ export default function SafetyPage() {
       <section style={{ margin: "24px 0" }}>
         <span className="pill" style={{ color: "#a12b53", fontWeight: 800 }}>MEMBER SAFETY</span>
         <h1 className="serif" style={{ fontSize: "clamp(36px, 7vw, 46px)", color: "#641b3b", marginBottom: 8 }}>Your safety matters.</h1>
-        <p className="muted" style={{ lineHeight: 1.8 }}>Report a concern or block a member. Reports are stored for review; do not use this form for emergencies.</p>
+        <p className="muted" style={{ lineHeight: 1.8 }}>Report a concern or block a member. Reports are saved, but Pull does not yet have a staffed moderation team. Do not use this form for emergencies.</p>
       </section>
       <section className="feature" style={{ marginBottom: 18 }}>
         <h2 style={{ color: "#641b3b", marginTop: 0 }}>Member to report or block</h2>
         <label style={{ display: "grid", gap: 7, fontWeight: 700 }}>Member profile ID
           <input className="field" value={targetId} onChange={(event) => setTargetId(event.target.value)} placeholder="Paste the member's profile ID" />
         </label>
-        <p className="muted" style={{ fontSize: 12, lineHeight: 1.6 }}>Use the profile ID supplied by the member or support. Do not enter an email address or password.</p>
+        <p className="muted" style={{ fontSize: 12, lineHeight: 1.6 }}>This field is filled automatically when you choose Report or Block from a member card. Do not enter an email address or password.</p>
       </section>
       <section className="feature" style={{ marginBottom: 18 }}>
         <h2 style={{ color: "#641b3b", marginTop: 0 }}>Report a concern</h2>
