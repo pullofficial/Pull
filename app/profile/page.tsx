@@ -27,7 +27,7 @@ export default function ProfilePage() {
   const [intent, setIntent] = useState("casual_dating");
   const [interests, setInterests] = useState<string[]>([]);
   const [visibility, setVisibility] = useState<"hidden" | "discoverable">("hidden");
-  const [ageVerified, setAgeVerified] = useState(false);
+  const [ageDeclared, setAgeDeclared] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -44,7 +44,7 @@ export default function ProfilePage() {
         return;
       }
       setUserId(user.id);
-      const { data, error } = await supabase.from("profiles").select("display_name,bio,city,country_code,intention,interests,visibility,age_check_status").eq("id", user.id).maybeSingle();
+      const { data, error } = await supabase.from("profiles").select("display_name,bio,city,country_code,intention,interests,visibility,age_declared_at").eq("id", user.id).maybeSingle();
       if (!active) return;
       if (error) {
         setMessage("We couldn't load your profile. Please check that the Pull profiles database setup has been applied.");
@@ -56,7 +56,7 @@ export default function ProfilePage() {
         setIntent(data.intention ?? "meet_people");
         setInterests(data.interests ?? []);
         setVisibility(data.visibility === "discoverable" ? "discoverable" : "hidden");
-        setAgeVerified(data.age_check_status === "verified");
+        setAgeDeclared(Boolean(data.age_declared_at));
       }
       setLoading(false);
     }
@@ -105,7 +105,7 @@ export default function ProfilePage() {
       <section className="feature" style={{ marginTop: 20, padding: "clamp(18px, 4vw, 30px)" }}>
         <span className="pill" style={{ color: "#a12b53", fontWeight: 800 }}>PRIVATE PROFILE SETUP</span>
         <h1 className="serif" style={{ fontSize: "clamp(34px, 7vw, 44px)", color: "#641b3b", marginBottom: 8 }}>Create your introduction.</h1>
-        <p className="muted" style={{ lineHeight: 1.7 }}>Your details are saved to your signed-in Pull account. Your profile stays hidden from discovery until the required age and safety checks are completed.</p>
+        <p className="muted" style={{ lineHeight: 1.7 }}>Your details are saved to your signed-in Pull account. Confirm you are 18 or older to make your profile discoverable.</p>
 
         {loading ? <p className="muted" role="status">Loading your profile…</p> : (
           <div style={{ display: "grid", gap: 17, marginTop: 24 }}>
@@ -151,7 +151,7 @@ export default function ProfilePage() {
             <section className="feature" style={{ background: "#fff8fa" }}>
               <strong style={{ color: "#641b3b" }}>Profile visibility</strong>
               <p className="muted" style={{ lineHeight: 1.6 }}>{visibility === "discoverable" ? "Your profile is marked discoverable." : "Your profile is hidden from other members."}</p>
-              {ageVerified ? (
+              {ageDeclared ? (
                 <button type="button" className="btn" disabled={saving} onClick={async () => {
                   setSaving(true); setMessage("");
                   const next = visibility === "hidden" ? "discoverable" : "hidden";
@@ -160,7 +160,7 @@ export default function ProfilePage() {
                   setMessage(error ? "We couldn't update visibility. Please try again." : next === "discoverable" ? "Your profile is now discoverable." : "Your profile is hidden.");
                   setSaving(false);
                 }}>{visibility === "hidden" ? "Make profile discoverable" : "Hide my profile"}</button>
-              ) : <p className="muted" style={{ fontSize: 13 }}>Independent adult age verification is still pending. Visibility controls will unlock after a trusted age-check process is configured and completed.</p>}
+              ) : <p className="muted" style={{ fontSize: 13 }}>Confirm that you are 18 or older below to unlock profile visibility.</p>}
             </section>
             <button className="btn btn-primary" type="button" disabled={saving || !userId} onClick={saveProfile} style={{ opacity: saving || !userId ? .65 : 1 }}>{saving ? "Saving…" : "Save profile"}</button>
             {message && <p role="status" aria-live="polite" className="muted" style={{ padding: 12, borderRadius: 12, background: "#fff1f5", overflowWrap: "anywhere" }}>{message}</p>}
