@@ -1,25 +1,117 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { createClient } from "@/lib/supabase/client";
 
-type Profile = { id: number; name: string; age: number; city: string; country: string; intent: string; interests: string[]; color: string; bio: string };
-const demoProfiles: Profile[] = [
-  { id: 1, name: "Amara", age: 27, city: "London", country: "United Kingdom", intent: "Casual dating", interests: ["Travel", "Live music", "Food"], color: "linear-gradient(145deg,#f6a8bd,#8b365e)", bio: "Here for good energy, honest conversations and spontaneous plans." },
-  { id: 2, name: "Daniel", age: 30, city: "Toronto", country: "Canada", intent: "Meet new people", interests: ["Fitness", "Movies", "Coffee"], color: "linear-gradient(145deg,#f2c3a6,#9b536b)", bio: "Easygoing, curious and always looking for a new place to explore." },
-  { id: 3, name: "Zara", age: 25, city: "Lagos", country: "Nigeria", intent: "Casual dating", interests: ["Art", "Afrobeats", "Brunch"], color: "linear-gradient(145deg,#f4b4c5,#70334f)", bio: "Big on laughter, music and people who say what they mean." },
-  { id: 4, name: "Alex", age: 29, city: "New York", country: "United States", intent: "Meaningful connection", interests: ["Books", "Cooking", "Hiking"], color: "linear-gradient(145deg,#e9b7c7,#60304a)", bio: "Looking to meet someone kind, thoughtful and adventurous." },
-  { id: 5, name: "Sofia", age: 28, city: "Lisbon", country: "Portugal", intent: "Meet new people", interests: ["Beach days", "Photography", "Dancing"], color: "linear-gradient(145deg,#f4c1a5,#994b66)", bio: "Collecting passport stamps, playlists and lovely memories." },
-  { id: 6, name: "Noah", age: 31, city: "Berlin", country: "Germany", intent: "Casual dating", interests: ["Design", "Cycling", "Coffee"], color: "linear-gradient(145deg,#e7a9bd,#62324d)", bio: "Creative, active and happiest discovering a new city." }
-];
+type MemberProfile = {
+  id: string;
+  display_name: string;
+  bio: string;
+  city: string | null;
+  country_code: string | null;
+  intention: string;
+  interests: string[];
+};
+
+const intentionLabels: Record<string, string> = {
+  casual_dating: "Casual dating",
+  meet_people: "Meet new people",
+  meaningful_connection: "Meaningful connection"
+};
+
+const countryNames: Record<string, string> = {
+  US: "United States", GB: "United Kingdom", CA: "Canada", NG: "Nigeria",
+  DE: "Germany", FR: "France", PT: "Portugal", ES: "Spain",
+  NL: "Netherlands", AU: "Australia", ZA: "South Africa"
+};
 
 export default function DiscoverPage() {
-  const [country, setCountry] = useState("All countries");
-  const [intent, setIntent] = useState("Any intention");
-  const [liked, setLiked] = useState<number[]>([]);
-  const profiles = useMemo(
-    () => demoProfiles.filter((profile) => (country === "All countries" || profile.country === country) && (intent === "Any intention" || profile.intent === intent)),
-    [country, intent]
-  );
+  const [profiles, setProfiles] = useState<MemberProfile[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState("Sign in to check your discovery access.");
+  const [enabled, setEnabled] = useState(false);
+  const [liked, setLiked] = useState<string[]>([]);
+  const [busyId, setBusyId] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      const supabase = createClient();
+      const { data: { user }, error: authError } = await supabase.auth.getUser();
+      if (!active) return;
+      if (authError || !user) {
+        setStatus("Please sign in to use member discovery.");
+        setLoading(false);
+        return;
+      }
+      if (!user.email_confirmed_at) {
+        setStatus("Please confirm your email address before using discovery.");
+        setLoading(false);
+        return;
+      }
+
+      const { data: ownProfile, error: profileError } = await supabase
+        .from("profiles")
+        .select("age_check_status,visibility")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!active) return;
+      if (profileError || !ownProfile) {
+        setStatus("Complete and save your profile first. If you have already done so, the profiles database setup may need to be applied.");
+        setLoading(false);
+        return;
+      }
+      if (ownProfile.age_check_status !== "verified") {
+        setStatus("Email verified. Member discovery will open after independent adult age assurance is completed. The 18+ signup declaration alone is not sufficient.");
+        setLoading(false);
+        return;
+      }
+      if (ownProfile.visibility !== "discoverable") {
+        setStatus("Your profile is currently hidden. Discovery access requires your profile to be made discoverable after the required checks.");
+        setLoading(false);
+        return;
+      }
+
+      const { data, error } = await supabase
+        .from("profiles")
+        .select("id,display_name,bio,city,country_code,intention,interests")
+        .neq("id", user.id)
+        .eq("visibility", "discoverable")
+        .eq("age_check_status", "verified")
+        .order("updated_at", { ascending: false })
+        .limit(30);
+      if (!active) return;
+      if (error) {
+        setStatus("We couldn't load member profiles. Please try again later.");
+      } else {
+        setProfiles((data ?? []) as MemberProfile[]);
+        setEnabled(true);
+        setStatus(data?.length ? "" : "There are no discoverable member profiles yet. Check back soon.");
+      }
+      setLoading(false);
+    }
+    load();
+    return () => { active = false; };
+  }, []);
+
+  async function likeProfile(targetId: string) {
+    setBusyId(targetId);
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) {
+      setStatus("Please sign in again to continue.");
+      setBusyId("");
+      return;
+    }
+    const { error } = await supabase.from("likes").insert({ actor_id: user.id, target_id: targetId });
+    if (error) {
+      setStatus(error.code === "23505" ? "You've already liked this profile." : "Like couldn't be saved. Member interactions require completed age assurance.");
+    } else {
+      setLiked((current) => [...current, targetId]);
+    }
+    setBusyId("");
+  }
 
   return (
     <main className="container" style={{ padding: "30px 0 70px" }}>
@@ -29,55 +121,33 @@ export default function DiscoverPage() {
       </header>
 
       <section style={{ marginBottom: 24 }}>
-        <span className="pill" style={{ color: "#a12b53", fontWeight: 800 }}>DISCOVER · DEMO PREVIEW</span>
+        <span className="pill" style={{ color: "#a12b53", fontWeight: 800 }}>MEMBER DISCOVERY</span>
         <h1 className="serif" style={{ fontSize: "clamp(34px, 7vw, 48px)", color: "#4a1830", margin: "16px 0 8px" }}>Find your kind of connection.</h1>
-        <p className="muted" style={{ lineHeight: 1.7 }}>Explore fictional sample profiles from around the world. These are examples only; real member discovery is not active.</p>
+        <p className="muted" style={{ lineHeight: 1.7 }}>Discover real member profiles only after email confirmation, independent adult age assurance and profile privacy checks.</p>
       </section>
 
-      <section className="feature" aria-label="Filter demo profiles" style={{ display: "flex", gap: 14, flexWrap: "wrap", alignItems: "end", marginBottom: 22 }}>
-        <label style={{ display: "grid", gap: 7, fontWeight: 700, fontSize: 13 }}>Country
-          <select className="field" value={country} onChange={(event) => setCountry(event.target.value)}>
-            <option>All countries</option>{Array.from(new Set(demoProfiles.map((profile) => profile.country))).sort().map((value) => <option key={value}>{value}</option>)}
-          </select>
-        </label>
-        <label style={{ display: "grid", gap: 7, fontWeight: 700, fontSize: 13 }}>Looking for
-          <select className="field" value={intent} onChange={(event) => setIntent(event.target.value)}>
-            <option>Any intention</option><option>Casual dating</option><option>Meet new people</option><option>Meaningful connection</option>
-          </select>
-        </label>
-        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginLeft: "auto" }}>
-          <span className="muted" aria-live="polite" style={{ fontSize: 13 }}>{profiles.length} sample {profiles.length === 1 ? "profile" : "profiles"} · {liked.length} demo {liked.length === 1 ? "like" : "likes"}</span>
-          {(country !== "All countries" || intent !== "Any intention" || liked.length > 0) && (
-            <button type="button" className="btn btn-dark" style={{ padding: "9px 14px", fontSize: 12 }} onClick={() => { setCountry("All countries"); setIntent("Any intention"); setLiked([]); }}>Reset preview</button>
-          )}
-        </div>
-      </section>
-
-      {profiles.length > 0 ? (
-        <section aria-label="Sample profiles" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 18 }}>
+      {loading ? <section className="feature" role="status">Checking your discovery access…</section> : enabled ? (
+        profiles.length ? <section aria-label="Member profiles" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,260px),1fr))", gap: 18 }}>
           {profiles.map((profile) => (
-            <article key={profile.id} className="feature" style={{ padding: 14 }}>
-              <div style={{ minHeight: 190, borderRadius: 18, background: profile.color, display: "flex", alignItems: "end", padding: 18, color: "white" }}>
-                <div><div style={{ fontSize: 12, fontWeight: 800, letterSpacing: 1 }}>FICTIONAL DEMO PROFILE</div><h2 className="serif" style={{ fontSize: 32, margin: "5px 0" }}>{profile.name}, {profile.age}</h2><div>{profile.city}, {profile.country}</div></div>
+            <article key={profile.id} className="feature" style={{ padding: 18 }}>
+              <div style={{ minHeight: 100, borderRadius: 16, background: "linear-gradient(145deg,#f6a8bd,#8b365e)", display: "flex", alignItems: "end", padding: 16, color: "white" }}>
+                <h2 className="serif" style={{ fontSize: 30, margin: 0 }}>{profile.display_name}</h2>
               </div>
-              <div style={{ padding: "14px 4px 3px" }}>
-                <span className="pill" style={{ fontSize: 12 }}>{profile.intent}</span>
-                <p style={{ lineHeight: 1.6, color: "#68525d", fontSize: 14 }}>{profile.bio}</p>
-                <div aria-label="Interests" style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>{profile.interests.map((interest) => <span key={interest} className="pill" style={{ fontSize: 11, padding: "6px 9px" }}>{interest}</span>)}</div>
-                <button type="button" aria-pressed={liked.includes(profile.id)} onClick={() => setLiked((current) => current.includes(profile.id) ? current.filter((id) => id !== profile.id) : [...current, profile.id])} className="btn btn-primary" style={{ width: "100%", marginTop: 16 }}>{liked.includes(profile.id) ? "♥ Liked (demo)" : "♡ Like (demo)"}</button>
-              </div>
+              <p className="muted">{[profile.city, profile.country_code ? countryNames[profile.country_code] ?? profile.country_code : ""].filter(Boolean).join(", ")}</p>
+              <span className="pill">{intentionLabels[profile.intention] ?? "Meet new people"}</span>
+              <p style={{ lineHeight: 1.6, color: "#68525d", overflowWrap: "anywhere" }}>{profile.bio}</p>
+              <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>{(profile.interests ?? []).map((interest) => <span key={interest} className="pill" style={{ fontSize: 11 }}>{interest}</span>)}</div>
+              <button type="button" className="btn btn-primary" disabled={busyId === profile.id || liked.includes(profile.id)} onClick={() => likeProfile(profile.id)} style={{ width: "100%", marginTop: 16 }}>{liked.includes(profile.id) ? "♥ Liked" : busyId === profile.id ? "Saving…" : "♡ Like"}</button>
             </article>
           ))}
-        </section>
-      ) : (
-        <div className="feature" role="status" style={{ textAlign: "center", padding: 30 }}>
-          <h2 className="serif" style={{ color: "#641b3b" }}>No sample profiles match those filters.</h2>
-          <p className="muted">Try a different country or intention to see more examples.</p>
-          <button type="button" className="btn btn-dark" onClick={() => { setCountry("All countries"); setIntent("Any intention"); }}>Clear filters</button>
-        </div>
-      )}
+        </section> : <section className="feature" role="status" style={{ padding: 24 }}>{status}</section>
+      ) : <section className="feature" role="status" style={{ padding: 24, maxWidth: 680 }}>
+        <h2 className="serif" style={{ color: "#641b3b" }}>Your discovery access</h2>
+        <p className="muted" style={{ lineHeight: 1.7 }}>{status}</p>
+        <a className="btn btn-primary" href="/profile" style={{ display: "inline-flex", marginTop: 10 }}>Complete my profile</a>
+      </section>}
 
-      <p className="muted" style={{ fontSize: 12, marginTop: 24 }}>All profiles are fictional. Likes and filters are temporary demonstrations held only in this page session; they are not sent to a server and disappear when you leave. No accounts, messages, matches or real people are connected.</p>
+      <p className="muted" style={{ fontSize: 12, marginTop: 24 }}>Member details are protected by Supabase row-level security. Profiles hidden by their owners, unverified profiles and accounts blocked by either member are not shown.</p>
     </main>
   );
 }
