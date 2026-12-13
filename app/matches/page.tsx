@@ -7,8 +7,6 @@ type MatchProfile = {
   id: string;
   display_name: string;
   bio: string;
-  city: string | null;
-  country_code: string | null;
   intention: string;
 };
 
@@ -67,7 +65,7 @@ export default function MatchesPage() {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("id,display_name,bio,city,country_code,intention")
+        .select("id,display_name,bio,intention")
         .in("id", mutualIds);
       if (!active) return;
       if (error) {
