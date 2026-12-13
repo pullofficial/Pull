@@ -52,7 +52,7 @@ export default function DiscoverPage() {
 
       const { data: ownProfile, error: profileError } = await supabase
         .from("profiles")
-        .select("age_check_status,visibility")
+        .select("age_declared_at,visibility")
         .eq("id", user.id)
         .maybeSingle();
 
@@ -62,13 +62,13 @@ export default function DiscoverPage() {
         setLoading(false);
         return;
       }
-      if (ownProfile.age_check_status !== "verified") {
-        setStatus("Email verified. Member discovery will open after independent adult age assurance is completed. The 18+ signup declaration alone is not sufficient.");
+      if (!ownProfile.age_declared_at) {
+        setStatus("Please confirm that you are 18 or older in your profile before using discovery.");
         setLoading(false);
         return;
       }
       if (ownProfile.visibility !== "discoverable") {
-        setStatus("Your profile is currently hidden. Discovery access requires your profile to be made discoverable after the required checks.");
+        setStatus("Your profile is currently hidden. Turn on profile visibility in your profile settings to appear in discovery.");
         setLoading(false);
         return;
       }
@@ -78,7 +78,7 @@ export default function DiscoverPage() {
         .select("id,display_name,bio,city,country_code,intention,interests")
         .neq("id", user.id)
         .eq("visibility", "discoverable")
-        .eq("age_check_status", "verified")
+        .not("age_declared_at", "is", null)
         .order("updated_at", { ascending: false })
         .limit(30);
       if (!active) return;
@@ -106,7 +106,7 @@ export default function DiscoverPage() {
     }
     const { error } = await supabase.from("likes").insert({ actor_id: user.id, target_id: targetId });
     if (error) {
-      setStatus(error.code === "23505" ? "You've already liked this profile." : "Like couldn't be saved. Member interactions require completed age assurance.");
+      setStatus(error.code === "23505" ? "You've already liked this profile." : "Like could not be saved. Please check your 18+ declaration and try again.");
     } else {
       setLiked((current) => [...current, targetId]);
     }
@@ -123,7 +123,7 @@ export default function DiscoverPage() {
       <section style={{ marginBottom: 24 }}>
         <span className="pill" style={{ color: "#a12b53", fontWeight: 800 }}>MEMBER DISCOVERY</span>
         <h1 className="serif" style={{ fontSize: "clamp(34px, 7vw, 48px)", color: "#4a1830", margin: "16px 0 8px" }}>Find your kind of connection.</h1>
-        <p className="muted" style={{ lineHeight: 1.7 }}>Discover real member profiles only after email confirmation, independent adult age assurance and profile privacy checks.</p>
+        <p className="muted" style={{ lineHeight: 1.7 }}>Discover members who have chosen to make their profiles visible. Only adults who confirm they are 18 or older may use discovery.</p>
       </section>
 
       {loading ? <section className="feature" role="status">Checking your discovery access…</section> : enabled ? (
@@ -147,7 +147,7 @@ export default function DiscoverPage() {
         <a className="btn btn-primary" href="/profile" style={{ display: "inline-flex", marginTop: 10 }}>Complete my profile</a>
       </section>}
 
-      <p className="muted" style={{ fontSize: 12, marginTop: 24 }}>Member details are protected by Supabase row-level security. Profiles hidden by their owners, unverified profiles and accounts blocked by either member are not shown.</p>
+      <p className="muted" style={{ fontSize: 12, marginTop: 24 }}>Member details are protected by Supabase row-level security. Profiles hidden by their owners and accounts blocked by either member are not shown. Members are responsible for confirming they are 18 or older.</p>
     </main>
   );
 }
