@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import SignOutButton from './SignOutButton';
+import VerificationStatus from './VerificationStatus';
 
 export const dynamic = 'force-dynamic';
 
@@ -16,10 +17,11 @@ export default async function PendingVerificationPage() {
       <span className="pill" style={{color:'#a12b53',fontWeight:800}}>ACCOUNT CREATED · SETUP</span>
       <h1 className="serif" style={{fontSize:'clamp(34px,7vw,46px)',color:'#641b3b',margin:'14px 0 8px'}}>You’re on your way.</h1>
       <p className="muted" style={{lineHeight:1.75}}>You are signed in as <strong>{user.email}</strong>. Your account session is active, but member discovery and interactions are not yet enabled.</p>
+      <VerificationStatus email={user.email ?? ""} initiallyVerified={Boolean(user.email_confirmed_at)} />
       <div className="hero-bg" style={{borderRadius:18,padding:18,marginTop:20}}>
         <strong style={{color:'#641b3b'}}>What happens next</strong>
         <ol style={{color:'#68525d',lineHeight:1.9,paddingLeft:22}}>
-          <li>Confirm your email address if a confirmation message was sent.</li>
+          <li>Complete email confirmation using the status checker above.</li>
           <li>Complete a proper age-assurance process when it is configured.</li>
           <li>Finish profile, privacy and safety setup before member features are opened.</li>
         </ol>
