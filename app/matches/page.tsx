@@ -100,7 +100,7 @@ export default function MatchesPage() {
               <div className="hero-bg" style={{ borderRadius: 16, padding: 18 }}>
                 <div aria-hidden="true" style={{ fontSize: 30 }}>💗</div>
                 <h2 className="serif" style={{ color: "#641b3b", fontSize: 27, margin: "8px 0" }}>{match.display_name}</h2>
-                <p className="muted">{[match.city, match.country_code].filter(Boolean).join(", ")}</p>
+                <p className="muted">Location hidden</p>
                 <span className="pill">{intentions[match.intention] ?? "Meet new people"}</span>
                 <p style={{ lineHeight: 1.65, overflowWrap: "anywhere" }}>{match.bio}</p>
                 <a href={`/safety?member=${encodeURIComponent(match.id)}`} style={{ display: "inline-block", marginTop: 10, fontSize: 13, fontWeight: 700 }}>Report or block this member</a>
