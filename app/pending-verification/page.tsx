@@ -21,9 +21,9 @@ export default async function PendingVerificationPage() {
       <div className="hero-bg" style={{borderRadius:18,padding:18,marginTop:20}}>
         <strong style={{color:'#641b3b'}}>What happens next</strong>
         <ol style={{color:'#68525d',lineHeight:1.9,paddingLeft:22}}>
-          <li>Complete email confirmation using the status checker above.</li>
-          <li>Complete a proper age-assurance process when it is configured.</li>
-          <li>Finish profile, privacy and safety setup before member features are opened.</li>
+          <li>{user.email_confirmed_at ? 'Email address confirmed.' : 'Confirm your email address using the status checker above.'}</li>
+          <li>Complete an independent adult age-assurance check when this service is configured.</li>
+          <li>Complete your profile and review privacy and safety settings before member features are opened.</li>
         </ol>
       </div>
       <p className="muted" style={{fontSize:13,lineHeight:1.6}}>The 18+ declaration during registration is not proof of age. Do not send identity documents by email or through this page.</p>
