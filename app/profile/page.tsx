@@ -85,6 +85,7 @@ export default function ProfilePage() {
       intention: intent,
       interests,
       visibility,
+      age_declared_at: ageDeclared ? new Date().toISOString() : null,
       updated_at: new Date().toISOString()
     }, { onConflict: "id" });
     setSaving(false);
@@ -149,13 +150,17 @@ export default function ProfilePage() {
               <p className="muted" style={{ fontSize: 13 }}>{interests.join(" · ") || "Your interests will appear here."}</p>
             </section>
             <section className="feature" style={{ background: "#fff8fa" }}>
-              <strong style={{ color: "#641b3b" }}>Profile visibility</strong>
+              <label style={{ display: "flex", gap: 10, alignItems: "flex-start", lineHeight: 1.5 }}>
+                <input type="checkbox" checked={ageDeclared} onChange={(event) => setAgeDeclared(event.target.checked)} />
+                <span>I confirm that I am 18 years old or older. This is my own declaration, not independent age verification.</span>
+              </label>
+              <strong style={{ color: "#641b3b", display: "block", marginTop: 16 }}>Profile visibility</strong>
               <p className="muted" style={{ lineHeight: 1.6 }}>{visibility === "discoverable" ? "Your profile is marked discoverable." : "Your profile is hidden from other members."}</p>
               {ageDeclared ? (
                 <button type="button" className="btn" disabled={saving} onClick={async () => {
                   setSaving(true); setMessage("");
                   const next = visibility === "hidden" ? "discoverable" : "hidden";
-                  const { error } = await createClient().from("profiles").update({ visibility: next, updated_at: new Date().toISOString() }).eq("id", userId);
+                  const { error } = await createClient().from("profiles").update({ visibility: next, age_declared_at: ageDeclared ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq("id", userId);
                   if (!error) setVisibility(next);
                   setMessage(error ? "We couldn't update visibility. Please try again." : next === "discoverable" ? "Your profile is now discoverable." : "Your profile is hidden.");
                   setSaving(false);
