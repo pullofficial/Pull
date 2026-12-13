@@ -1,3 +1,6 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+
 const tiles = [
   { icon: "💞", title: "Discover people", desc: "Explore real member profiles that are open to discovery.", href: "/discover", cta: "Explore members" },
   { icon: "✨", title: "Your profile", desc: "Edit your introduction, interests and visibility.", href: "/profile", cta: "Edit profile" },
@@ -8,7 +11,13 @@ const tiles = [
   { icon: "🔐", title: "Account & data", desc: "Review account and data-control information.", href: "/account", cta: "Account centre" }
 ];
 
-export default function DashboardPage() {
+export const dynamic = "force-dynamic";
+
+export default async function DashboardPage() {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) redirect("/login");
+
   return (
     <main className="container" style={{ padding: "30px 0 70px" }}>
       <header style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
@@ -17,7 +26,6 @@ export default function DashboardPage() {
           <a href="/discover">Discover</a><a href="/matches">Matches</a><a href="/messages">Messages</a><a href="/profile">Profile</a><a href="/settings">Settings</a><a href="/safety">Safety</a>
         </nav>
       </header>
-
       <section className="hero-bg" style={{ borderRadius: 28, padding: "clamp(24px, 5vw, 42px)", margin: "26px 0" }}>
         <span className="pill" style={{ color: "#a12b53", fontWeight: 800 }}>YOUR MEMBER SPACE</span>
         <h1 className="serif" style={{ fontSize: "clamp(36px, 7vw, 60px)", color: "#4a1830", margin: "18px 0 8px" }}>Welcome to pull.</h1>
@@ -25,7 +33,6 @@ export default function DashboardPage() {
         <p style={{ fontWeight: 900, letterSpacing: 2, color: "#641b3b" }}>HOOKUP • CONNECT • FUN</p>
         <a className="btn btn-dark" href="/discover" style={{ marginTop: 8 }}>Discover members</a>
       </section>
-
       <section aria-labelledby="space-heading">
         <h2 id="space-heading" className="serif" style={{ color: "#641b3b", fontSize: 28, marginBottom: 18 }}>Your connection space</h2>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,240px),1fr))", gap: 18 }}>
@@ -39,12 +46,6 @@ export default function DashboardPage() {
           ))}
         </div>
       </section>
-
-      <aside className="feature" aria-label="Member feature status" style={{ marginTop: 22 }}>
-        <strong style={{ color: "#a12b53" }}>Member feature status</strong>
-        <p className="muted" style={{ lineHeight: 1.7, marginBottom: 0 }}>Profiles, likes, mutual matches, reports and blocks connect to your signed-in account. Private messaging requires the messaging database update. Some account and privacy controls are still being completed.</p>
-      </aside>
-
       <footer style={{ marginTop: 28, display: "flex", gap: 18, flexWrap: "wrap", fontSize: 13 }}>
         <a href="/guidelines">Community guidelines</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/safety">Safety</a><a href="/account">Account centre</a>
       </footer>
