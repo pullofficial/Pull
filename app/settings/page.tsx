@@ -85,7 +85,7 @@ export default function SettingsPage() {
             </section>
             <section>
               <label htmlFor="location-detail" style={{ display: "block", fontWeight: 800, color: "#641b3b" }}>Location detail</label>
-              <p className="muted" style={{ fontSize: 14, lineHeight: 1.6 }}>Choose the broad location detail shown on your profile.</p>
+              <p className="muted" style={{ fontSize: 14, lineHeight: 1.6 }}>For privacy, your city and country are currently hidden from other members on Discovery and Matches. This preference is saved to your account but does not change what other members see yet.</p>
               <select id="location-detail" className="field" value={location} onChange={(event) => setLocation(event.target.value as LocationDetail)}>
                 <option value="country">Country only</option><option value="city">City and country</option><option value="none">Do not show location</option>
               </select>
