@@ -26,6 +26,8 @@ export default function ProfilePage() {
   const [bio, setBio] = useState("");
   const [intent, setIntent] = useState("casual_dating");
   const [interests, setInterests] = useState<string[]>([]);
+  const [visibility, setVisibility] = useState<"hidden" | "discoverable">("hidden");
+  const [ageVerified, setAgeVerified] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -42,7 +44,7 @@ export default function ProfilePage() {
         return;
       }
       setUserId(user.id);
-      const { data, error } = await supabase.from("profiles").select("display_name,bio,city,country_code,intention,interests").eq("id", user.id).maybeSingle();
+      const { data, error } = await supabase.from("profiles").select("display_name,bio,city,country_code,intention,interests,visibility,age_check_status").eq("id", user.id).maybeSingle();
       if (!active) return;
       if (error) {
         setMessage("We couldn't load your profile. Please check that the Pull profiles database setup has been applied.");
@@ -53,6 +55,8 @@ export default function ProfilePage() {
         setCountry((data.country_code ?? "NG").trim());
         setIntent(data.intention ?? "meet_people");
         setInterests(data.interests ?? []);
+        setVisibility(data.visibility === "discoverable" ? "discoverable" : "hidden");
+        setAgeVerified(data.age_check_status === "verified");
       }
       setLoading(false);
     }
@@ -80,13 +84,13 @@ export default function ProfilePage() {
       country_code: country,
       intention: intent,
       interests,
-      visibility: "hidden",
+      visibility,
       updated_at: new Date().toISOString()
     }, { onConflict: "id" });
     setSaving(false);
     setMessage(error
       ? "We couldn't save your profile. Please try again. If this continues, the profiles table or its access policies may need attention."
-      : "Your profile has been saved privately. It is hidden from discovery until the required age and safety checks are completed.");
+      : visibility === "discoverable" ? "Your profile is saved and marked discoverable." : "Your profile has been saved privately and remains hidden.");
   }
 
   const selectedCountry = countries.find((item) => item.code === country)?.name ?? country;
@@ -144,7 +148,21 @@ export default function ProfilePage() {
               <p style={{ lineHeight: 1.7, overflowWrap: "anywhere" }}>{bio.trim() || "Your introduction will appear here."}</p>
               <p className="muted" style={{ fontSize: 13 }}>{interests.join(" · ") || "Your interests will appear here."}</p>
             </section>
-            <button className="btn btn-primary" type="button" disabled={saving || !userId} onClick={saveProfile} style={{ opacity: saving || !userId ? .65 : 1 }}>{saving ? "Saving…" : "Save private profile"}</button>
+            <section className="feature" style={{ background: "#fff8fa" }}>
+              <strong style={{ color: "#641b3b" }}>Profile visibility</strong>
+              <p className="muted" style={{ lineHeight: 1.6 }}>{visibility === "discoverable" ? "Your profile is marked discoverable." : "Your profile is hidden from other members."}</p>
+              {ageVerified ? (
+                <button type="button" className="btn" disabled={saving} onClick={async () => {
+                  setSaving(true); setMessage("");
+                  const next = visibility === "hidden" ? "discoverable" : "hidden";
+                  const { error } = await createClient().from("profiles").update({ visibility: next, updated_at: new Date().toISOString() }).eq("id", userId);
+                  if (!error) setVisibility(next);
+                  setMessage(error ? "We couldn't update visibility. Please try again." : next === "discoverable" ? "Your profile is now discoverable." : "Your profile is hidden.");
+                  setSaving(false);
+                }}>{visibility === "hidden" ? "Make profile discoverable" : "Hide my profile"}</button>
+              ) : <p className="muted" style={{ fontSize: 13 }}>Independent adult age verification is still pending. Visibility controls will unlock after a trusted age-check process is configured and completed.</p>}
+            </section>
+            <button className="btn btn-primary" type="button" disabled={saving || !userId} onClick={saveProfile} style={{ opacity: saving || !userId ? .65 : 1 }}>{saving ? "Saving…" : "Save profile"}</button>
             {message && <p role="status" aria-live="polite" className="muted" style={{ padding: 12, borderRadius: 12, background: "#fff1f5", overflowWrap: "anywhere" }}>{message}</p>}
           </div>
         )}
