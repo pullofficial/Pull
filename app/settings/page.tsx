@@ -74,7 +74,7 @@ export default function SettingsPage() {
       <section className="feature" style={{ marginTop: 20, padding: "clamp(18px, 4vw, 30px)" }}>
         <span className="pill" style={{ color: "#a12b53", fontWeight: 800 }}>PRIVACY SETTINGS</span>
         <h1 className="serif" style={{ fontSize: "clamp(34px, 7vw, 44px)", color: "#641b3b", marginBottom: 8 }}>Your privacy, your choice.</h1>
-        <p className="muted" style={{ lineHeight: 1.7 }}>Choose what other members can see and which optional updates you receive. Your home address and precise GPS location are never displayed.</p>
+        <p className="muted" style={{ lineHeight: 1.7 }}>Manage profile visibility from your Profile page and choose which optional updates you receive. Member locations are currently hidden throughout Pull. Your home address and precise GPS location are never displayed.</p>
         {loading ? <p role="status">Loading your settings…</p> : (
           <div style={{ display: "grid", gap: 24, marginTop: 28 }}>
             <section>
