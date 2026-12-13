@@ -133,7 +133,7 @@ export default function DiscoverPage() {
               <div style={{ minHeight: 100, borderRadius: 16, background: "linear-gradient(145deg,#f6a8bd,#8b365e)", display: "flex", alignItems: "end", padding: 16, color: "white" }}>
                 <h2 className="serif" style={{ fontSize: 30, margin: 0 }}>{profile.display_name}</h2>
               </div>
-              <p className="muted">{[profile.city, profile.country_code ? countryNames[profile.country_code] ?? profile.country_code : ""].filter(Boolean).join(", ")}</p>
+              <p className="muted">Location hidden</p>
               <span className="pill">{intentionLabels[profile.intention] ?? "Meet new people"}</span>
               <p style={{ lineHeight: 1.6, color: "#68525d", overflowWrap: "anywhere" }}>{profile.bio}</p>
               <div style={{ display: "flex", gap: 7, flexWrap: "wrap" }}>{(profile.interests ?? []).map((interest) => <span key={interest} className="pill" style={{ fontSize: 11 }}>{interest}</span>)}</div>
