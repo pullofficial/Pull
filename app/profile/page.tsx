@@ -28,6 +28,7 @@ export default function ProfilePage() {
   const [interests, setInterests] = useState<string[]>([]);
   const [visibility, setVisibility] = useState<"hidden" | "discoverable">("hidden");
   const [ageDeclared, setAgeDeclared] = useState(false);
+  const [profileExists, setProfileExists] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
@@ -49,6 +50,7 @@ export default function ProfilePage() {
       if (error) {
         setMessage("We couldn't load your profile. Please check that the Pull profiles database setup has been applied.");
       } else if (data) {
+        setProfileExists(true);
         setName(data.display_name ?? "");
         setBio(data.bio ?? "");
         setCity(data.city ?? "");
@@ -95,17 +97,18 @@ export default function ProfilePage() {
     let error = lookupError;
     if (!error && existing) {
       const result = await supabase.from("profiles")
-        .update({ ...payload, visibility })
+        .update({ ...payload, visibility: ageDeclared ? visibility : "hidden" })
         .eq("id", userId);
       error = result.error;
     } else if (!error) {
       const result = await supabase.from("profiles")
         .insert({ id: userId, ...payload, visibility: "hidden" });
       error = result.error;
-      if (!error) setVisibility("hidden");
+      if (!error) { setVisibility("hidden"); setProfileExists(true); }
     }
 
     setSaving(false);
+    if (!error && !ageDeclared) setVisibility("hidden");
     setMessage(error
       ? `We couldn't save your profile: ${error.message}`
       : "Your profile has been saved privately. You can now choose to make it discoverable.");
@@ -174,7 +177,8 @@ export default function ProfilePage() {
               <strong style={{ color: "#641b3b", display: "block", marginTop: 16 }}>Profile visibility</strong>
               <p className="muted" style={{ lineHeight: 1.6 }}>{visibility === "discoverable" ? "Your profile is marked discoverable." : "Your profile is hidden from other members."}</p>
               {ageDeclared ? (
-                <button type="button" className="btn" disabled={saving} onClick={async () => {
+                <button type="button" className="btn" disabled={saving || !profileExists} onClick={async () => {
+                  if (!profileExists) { setMessage("Save your profile first, then you can change its visibility."); return; }
                   setSaving(true); setMessage("");
                   const next = visibility === "hidden" ? "discoverable" : "hidden";
                   const { error } = await createClient().from("profiles").update({ visibility: next, age_declared_at: ageDeclared ? new Date().toISOString() : null, updated_at: new Date().toISOString() }).eq("id", userId);
@@ -182,7 +186,7 @@ export default function ProfilePage() {
                   setMessage(error ? "We couldn't update visibility. Please try again." : next === "discoverable" ? "Your profile is now discoverable." : "Your profile is hidden.");
                   setSaving(false);
                 }}>{visibility === "hidden" ? "Make profile discoverable" : "Hide my profile"}</button>
-              ) : <p className="muted" style={{ fontSize: 13 }}>Confirm that you are 18 or older below to unlock profile visibility.</p>}
+              ) : <p className="muted" style={{ fontSize: 13 }}>Confirm that you are 18 or older below to unlock profile visibility. Saving without this declaration will keep your profile hidden.</p>}
             </section>
             <button className="btn btn-primary" type="button" disabled={saving || !userId} onClick={saveProfile} style={{ opacity: saving || !userId ? .65 : 1 }}>{saving ? "Saving…" : "Save profile"}</button>
             {message && <p role="status" aria-live="polite" className="muted" style={{ padding: 12, borderRadius: 12, background: "#fff1f5", overflowWrap: "anywhere" }}>{message}</p>}
