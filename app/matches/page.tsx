@@ -56,7 +56,7 @@ export default function MatchesPage() {
       }
 
       const sentIds = new Set((sent ?? []).map((like) => like.target_id));
-      const mutualIds = [...new Set((received ?? []).map((like) => like.actor_id))]
+      const mutualIds = Array.from(new Set((received ?? []).map((like) => like.actor_id)))
         .filter((id) => sentIds.has(id));
       if (!mutualIds.length) {
         setMatches([]);
