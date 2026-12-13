@@ -7,8 +7,6 @@ type MemberProfile = {
   id: string;
   display_name: string;
   bio: string;
-  city: string | null;
-  country_code: string | null;
   intention: string;
   interests: string[];
 };
@@ -75,7 +73,7 @@ export default function DiscoverPage() {
 
       const { data, error } = await supabase
         .from("profiles")
-        .select("id,display_name,bio,city,country_code,intention,interests")
+        .select("id,display_name,bio,intention,interests")
         .neq("id", user.id)
         .eq("visibility", "discoverable")
         .not("age_declared_at", "is", null)
