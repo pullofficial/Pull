@@ -6,8 +6,6 @@ import { createClient } from "@/lib/supabase/client";
 type MatchProfile = {
   id: string;
   display_name: string;
-  city: string | null;
-  country_code: string | null;
 };
 
 type MessageRow = {
@@ -97,7 +95,7 @@ export default function MessagesPage() {
       }
 
       const { data: profiles, error: matchesError } = await supabase
-        .from("profiles").select("id,display_name,city,country_code").in("id", mutualIds)
+        .from("profiles").select("id,display_name").in("id", mutualIds)
         .order("display_name", { ascending: true });
       if (!active) return;
       if (matchesError) {
@@ -155,10 +153,10 @@ export default function MessagesPage() {
             <label style={{ display: "grid", gap: 8, fontWeight: 700 }}>
               Choose a match
               <select className="field" value={selectedId} onChange={(event) => setSelectedId(event.target.value)}>
-                {matches.map((match) => <option key={match.id} value={match.id}>{match.display_name}{match.city ? ` · ${match.city}` : ""}</option>)}
+                {matches.map((match) => <option key={match.id} value={match.id}>{match.display_name}</option>)}
               </select>
             </label>
-            {selectedMatch && <p className="muted" style={{ fontSize: 13 }}>{[selectedMatch.city, selectedMatch.country_code].filter(Boolean).join(", ")}</p>}
+            
             <div aria-live="polite" style={{ display: "grid", gap: 10, marginTop: 18 }}>
               {conversation.length ? conversation.map((message) => (
                 <article key={message.id} style={{ padding: 14, borderRadius: 14, background: message.sender_id === userId ? "#fff0f5" : "#f8f1f5", marginLeft: message.sender_id === userId ? "8%" : 0, marginRight: message.sender_id === userId ? 0 : "8%" }}>
