@@ -89,6 +89,7 @@ on public.messages for select to authenticated
 using (
   (sender_id = (select auth.uid()) or recipient_id = (select auth.uid()))
   and (select public.current_member_email_is_confirmed())
+  and (select public.current_member_has_declared_18_plus())
   and exists (
     select 1 from public.likes l1
     join public.likes l2 on l2.actor_id = l1.target_id and l2.target_id = l1.actor_id
