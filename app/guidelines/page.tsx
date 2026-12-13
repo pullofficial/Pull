@@ -30,6 +30,6 @@ export default function GuidelinesPage() {
       <p className="muted" style={{ lineHeight: 1.8 }}>The Safety Centre can submit reports to the Pull database, but a staffed moderation and response process is not yet in place. Do not rely on Pull for urgent help. If you face immediate danger, contact local emergency services or a trusted local support organisation.</p>
       <a className="btn btn-dark" href="/safety">Visit Safety Centre</a>
     </section>
-    <p className="muted" style={{ fontSize: 12, marginTop: 22 }}>Draft only. Enforcement, appeals, moderator coverage and reporting are not live. The final rules must be reviewed for every supported country and published with a working complaint route.</p>
+    <p className="muted" style={{ fontSize: 12, marginTop: 22 }}>Draft only. Reports can be stored, but enforcement, appeals, moderator coverage and response times are not yet operational. The final rules must be reviewed for every supported country and published with a working complaint route.</p>
   </main>;
 }
