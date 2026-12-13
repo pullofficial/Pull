@@ -1,6 +1,6 @@
 const controls = [
-  { title: "Sign-in and recovery", status: "Not connected", detail: "Secure sign-in, multi-factor options and account recovery need a trusted authentication service." },
-  { title: "Age assurance", status: "Not connected", detail: "A trusted provider must confirm adult eligibility server-side before member features become available." },
+  { title: "Sign-in and recovery", status: "Connected · needs final testing", detail: "Pull uses Supabase email authentication. Email confirmation, login and password recovery must still pass end-to-end testing before public launch." },
+  { title: "18+ declaration", status: "Self-declaration only", detail: "Members must declare they are at least 18 before discovery and messaging. This is not independent age verification and does not prevent a dishonest declaration." },
   { title: "Download your data", status: "Not available", detail: "A verified export process must let members access their personal information in a portable format." },
   { title: "Delete your account", status: "Not available", detail: "A deletion workflow must remove or appropriately anonymise account data and define backup expiry and legal retention exceptions." },
   { title: "Privacy requests", status: "Not available", detail: "A secure request process must support access, correction, deletion and other rights applicable in each member's location." }
@@ -16,7 +16,7 @@ export default function AccountPage() {
       <section style={{ margin: "24px 0" }}>
         <span className="pill" style={{ color: "#a12b53", fontWeight: 800 }}>ACCOUNT CENTRE · PREVIEW</span>
         <h1 className="serif" style={{ fontSize: "clamp(36px, 7vw, 46px)", color: "#641b3b", marginBottom: 8 }}>Your account. Your data.</h1>
-        <p className="muted" style={{ lineHeight: 1.8 }}>This page explains the account and privacy controls Pull intends to provide. No account is connected here, and no personal data can be exported or deleted from this preview.</p>
+        <p className="muted" style={{ lineHeight: 1.8 }}>This page explains which account controls are active and which are still planned. Personal data export and account deletion are not available yet.</p>
       </section>
 
       <section aria-label="Account control availability" style={{ display: "grid", gap: 14 }}>
