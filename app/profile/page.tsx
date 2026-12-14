@@ -3,14 +3,6 @@
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-const countries = [
-  { name: "Nigeria", code: "NG" }, { name: "United States", code: "US" },
-  { name: "United Kingdom", code: "GB" }, { name: "Canada", code: "CA" },
-  { name: "Germany", code: "DE" }, { name: "France", code: "FR" },
-  { name: "Portugal", code: "PT" }, { name: "Spain", code: "ES" },
-  { name: "Netherlands", code: "NL" }, { name: "Australia", code: "AU" },
-  { name: "South Africa", code: "ZA" }
-];
 const choices = ["Travel", "Music", "Food", "Fitness", "Movies", "Art", "Reading", "Photography", "Sports", "Nature"];
 const intentions = [
   { label: "Casual dating", value: "casual_dating" },
@@ -21,8 +13,6 @@ const intentions = [
 export default function ProfilePage() {
   const [userId, setUserId] = useState("");
   const [name, setName] = useState("");
-  const [city, setCity] = useState("");
-  const [country, setCountry] = useState("NG");
   const [bio, setBio] = useState("");
   const [intent, setIntent] = useState("casual_dating");
   const [interests, setInterests] = useState<string[]>([]);
@@ -45,7 +35,7 @@ export default function ProfilePage() {
         return;
       }
       setUserId(user.id);
-      const { data, error } = await supabase.from("profiles").select("display_name,bio,city,country_code,intention,interests,visibility,age_declared_at").eq("id", user.id).maybeSingle();
+      const { data, error } = await supabase.from("profiles").select("display_name,bio,intention,interests,visibility,age_declared_at").eq("id", user.id).maybeSingle();
       if (!active) return;
       if (error) {
         setMessage("We couldn't load your profile. Please check that the Pull profiles database setup has been applied.");
@@ -53,8 +43,6 @@ export default function ProfilePage() {
         setProfileExists(true);
         setName(data.display_name ?? "");
         setBio(data.bio ?? "");
-        setCity(data.city ?? "");
-        setCountry((data.country_code ?? "NG").trim());
         setIntent(data.intention ?? "meet_people");
         setInterests(data.interests ?? []);
         setVisibility(data.visibility === "discoverable" ? "discoverable" : "hidden");
@@ -81,8 +69,6 @@ export default function ProfilePage() {
     const payload = {
       display_name: name.trim(),
       bio: bio.trim(),
-      city: city.trim() || null,
-      country_code: country,
       intention: intent,
       interests,
       age_declared_at: ageDeclared ? new Date().toISOString() : null,
@@ -114,7 +100,6 @@ export default function ProfilePage() {
       : "Your profile has been saved privately. You can now choose to make it discoverable.");
   }
 
-  const selectedCountry = countries.find((item) => item.code === country)?.name ?? country;
   const selectedIntent = intentions.find((item) => item.value === intent)?.label ?? "Meet new people";
 
   return (
@@ -134,15 +119,6 @@ export default function ProfilePage() {
               <input className="field" value={name} onChange={(event) => setName(event.target.value)} maxLength={40} placeholder="What should people call you?" autoComplete="nickname" />
               <span className="muted" style={{ fontSize: 12 }}>{name.length}/40 characters</span>
             </label>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(min(100%,220px),1fr))", gap: 12 }}>
-              <label style={{ display: "grid", gap: 7, fontWeight: 700 }}>City (optional)
-                <input className="field" value={city} onChange={(event) => setCity(event.target.value)} maxLength={80} placeholder="City or leave blank" autoComplete="address-level2" />
-              </label>
-              <label style={{ display: "grid", gap: 7, fontWeight: 700 }}>Country
-                <select className="field" value={country} onChange={(event) => setCountry(event.target.value)}>{countries.map((value) => <option key={value.code} value={value.code}>{value.name}</option>)}</select>
-              </label>
-            </div>
-            <p className="muted" style={{ fontSize: 12, margin: "-8px 0 0" }}>Only broad location is stored. Never enter your street address or precise GPS location.</p>
             <label style={{ display: "grid", gap: 7, fontWeight: 700 }}>A little about you
               <textarea className="field" rows={4} maxLength={500} value={bio} onChange={(event) => setBio(event.target.value)} placeholder="Share a little about your personality and interests." />
               <span className="muted" style={{ fontSize: 12 }}>{bio.length}/500 characters</span>
@@ -164,8 +140,8 @@ export default function ProfilePage() {
             </fieldset>
             <section className="feature" aria-label="Live profile preview" style={{ background: "#fff8fa" }}>
               <strong style={{ color: "#641b3b" }}>Profile preview · private</strong>
-              <h2 className="serif" style={{ color: "#641b3b", marginBottom: 5 }}>{name.trim() || "Your name"}{city.trim() ? " · " + city.trim() : ""}</h2>
-              <p className="muted">{selectedCountry} · {selectedIntent}</p>
+              <h2 className="serif" style={{ color: "#641b3b", marginBottom: 5 }}>{name.trim() || "Your name"}</h2>
+              <p className="muted">{selectedIntent}</p>
               <p style={{ lineHeight: 1.7, overflowWrap: "anywhere" }}>{bio.trim() || "Your introduction will appear here."}</p>
               <p className="muted" style={{ fontSize: 13 }}>{interests.join(" · ") || "Your interests will appear here."}</p>
             </section>
