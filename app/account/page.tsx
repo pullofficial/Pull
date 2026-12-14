@@ -31,6 +31,13 @@ export default function AccountPage() {
         ))}
       </section>
 
+      <section className="feature" style={{ borderRadius: 20, padding: 22, marginTop: 22 }}>
+        <h2 style={{ color: "#641b3b", marginTop: 0 }}>Download your available account data</h2>
+        <p className="muted" style={{ lineHeight: 1.7 }}>You can now request a JSON copy of profile details, preferences, likes, blocks, reports you submitted and messages available to your account.</p>
+        <a className="button" href="/account/export">Download my data</a>
+        <p className="muted" style={{ fontSize: 12, marginBottom: 0 }}>The export uses your signed-in access. Account deletion is still unavailable.</p>
+      </section>
+
       <section className="hero-bg" style={{ borderRadius: 20, padding: 22, marginTop: 22 }}>
         <h2 style={{ color: "#641b3b", marginTop: 0 }}>A promise before launch</h2>
         <p style={{ color: "#68525d", lineHeight: 1.8, marginBottom: 0 }}>Pull must not ask members to trust controls that do not work. Account access, age checks, privacy requests, data deletion and security protections must be implemented and tested before real registration opens.</p>
